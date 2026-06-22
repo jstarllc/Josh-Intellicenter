@@ -205,6 +205,12 @@ class PoolModel:
         object = self._objects.get(objnam)
 
         if not object:
+            if OBJTYP_ATTR not in params:
+                # some controllers can emit placeholder objects (e.g. "_FDR")
+                # whose attributes are all undefined (value == key) and get
+                # pruned away, leaving no OBJTYP — skip them
+                _LOGGER.debug(f"skipping object {objnam} with no OBJTYP")
+                return None
             object = PoolObject(objnam, params)
             if object.objtype == "SYSTEM":
                 self._systemObject = object
